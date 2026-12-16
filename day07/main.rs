@@ -2,7 +2,7 @@ use std::collections::{HashMap, HashSet};
 
 type Symbol = &'static str;
 type LocationMap1 = HashMap<&'static str, Operation>;
-type LocationMap2 = Vec<(&'static str, Operation)>;
+type LocationMap2 = HashSet<(&'static str, Operation)>;
 type Coordinate = (isize, isize);
 
 fn main() {
@@ -15,9 +15,15 @@ fn main() {
     let mut map: LocationMap2 = generate_map2(input);
     println!("map orig len: {}", map.len());
 
-    calculate_translation_aliases(&mut map);
-    calculate_between_aliases(&mut map);
-    calculate_extend_aliases(&mut map);
+    let mut before = 0;
+    let mut after = map.len();
+    while after > before {
+        calculate_translation_aliases(&mut map);
+        calculate_between_aliases(&mut map);
+        calculate_extend_aliases(&mut map);
+        before = after;
+        after = map.len();
+    }
 
     println!(
         "map symbol count: {}",
@@ -37,21 +43,31 @@ fn main() {
 fn calculate_translation_aliases(map: &mut LocationMap2) {
     // Translation aliases.
     let mut trs = HashMap::<(Coordinate, Symbol), Vec<Symbol>>::new();
-    for (symbol, operation) in &mut *map {
+    for (symbol, operation) in map.iter() {
         if let Operation::Translate(coord, sym) = operation {
-            trs.entry((*coord, *symbol))
-                .and_modify(|x| x.push(sym))
-                .or_insert(vec![sym]);
-            trs.entry((*coord, *sym))
-                .and_modify(|x| x.push(symbol))
-                .or_insert(vec![symbol]);
+            for alias in aliases(sym, map) {
+                trs.entry((*coord, *symbol))
+                    .and_modify(|x| x.push(alias))
+                    .or_insert(vec![alias]);
+                trs.entry((*coord, alias))
+                    .and_modify(|x| x.push(symbol))
+                    .or_insert(vec![symbol]);
+            }
         }
     }
     //println!("------> {:?}", trs.iter().filter(|x| x.1.len() == 2).collect::<Vec<_>>());
+    //    assert_eq!(2, trs.iter().map(|x| x.1.len()).max().unwrap());
     for (_, pair) in trs {
         if pair.len() == 2 {
-            map.push((pair[0], Operation::Alias(pair[1])));
-            map.push((pair[1], Operation::Alias(pair[0])));
+            map.insert((pair[0], Operation::Alias(pair[1])));
+            map.insert((pair[1], Operation::Alias(pair[0])));
+        } else {
+            for l in 0..pair.len() - 1 {
+                for r in l..pair.len() {
+                    map.insert((pair[l], Operation::Alias(pair[r])));
+                    map.insert((pair[r], Operation::Alias(pair[l])));
+                }
+            }
         }
     }
     println!("map after translate len: {}", map.len());
@@ -63,27 +79,60 @@ fn calculate_translation_aliases(map: &mut LocationMap2) {
     );
 }
 
+fn aliases(symbol: Symbol, map: &LocationMap2) -> Vec<Symbol> {
+    let mut result = vec![symbol];
+    for alias in map
+        .iter()
+        .filter(|(s, o)| *s == symbol && matches!(o, Operation::Alias(_)))
+    {
+        if let Operation::Alias(a) = alias.1 {
+            result.push(a);
+        }
+    }
+    result
+}
+
 fn calculate_between_aliases(map: &mut LocationMap2) {
     // Find locations that are aliased by being between the same location pair.
     let mut betweens = HashMap::<[Symbol; 2], Vec<Symbol>>::new();
-    for (symbol, operation) in &mut *map {
+    for (symbol, operation) in map.iter() {
         if let Operation::Between(left, right) = operation {
-            let mut key = [*right, *left];
-            key.sort();
-            betweens
-                .entry(key)
-                .and_modify(|x| x.push(symbol))
-                .or_insert(vec![symbol]);
+            for l_alias in aliases(left, map) {
+                for r_alias in aliases(right, map) {
+                    let mut key = [l_alias, r_alias];
+                    key.sort();
+                    betweens
+                        .entry(key)
+                        .and_modify(|x| x.push(symbol))
+                        .or_insert(vec![symbol]);
+                }
+            }
         }
     }
     //println!("{betweens:?}");
     // Assume aliases only come in pairs.
-    assert_eq!(2, betweens.iter().map(|x| x.1.len()).max().unwrap());
+    //assert!(betweens.iter().map(|x| x.1.len()).max().unwrap() <= 3);
     for (_, pair) in betweens {
+        /*
         if pair.len() == 2 {
-            map.push((pair[0], Operation::Alias(pair[1])));
-            map.push((pair[1], Operation::Alias(pair[0])));
+            map.insert((pair[0], Operation::Alias(pair[1])));
+            map.insert((pair[1], Operation::Alias(pair[0])));
+        } else if pair.len() == 3 {
+            map.insert((pair[0], Operation::Alias(pair[1])));
+            map.insert((pair[0], Operation::Alias(pair[2])));
+            map.insert((pair[1], Operation::Alias(pair[0])));
+            map.insert((pair[1], Operation::Alias(pair[2])));
+            map.insert((pair[2], Operation::Alias(pair[0])));
+            map.insert((pair[2], Operation::Alias(pair[1])));
+        } else {
+        */
+        for l in 0..pair.len() - 1 {
+            for r in l..pair.len() {
+                map.insert((pair[l], Operation::Alias(pair[r])));
+                map.insert((pair[r], Operation::Alias(pair[l])));
+            }
         }
+        // }
     }
     println!("map after betweens len: {}", map.len());
 }
@@ -91,23 +140,34 @@ fn calculate_between_aliases(map: &mut LocationMap2) {
 fn calculate_extend_aliases(map: &mut LocationMap2) {
     // Extend aliases.
     let mut extends = HashMap::<[Symbol; 2], Vec<Symbol>>::new();
-    for (symbol, operation) in &mut *map {
+    for (symbol, operation) in map.iter() {
         if let Operation::Extend(left, right) = operation {
-            let mut key = [*right, *left];
-            key.sort();
-            extends
-                .entry(key)
-                .and_modify(|x| x.push(symbol))
-                .or_insert(vec![symbol]);
+            for l_alias in aliases(left, map) {
+                for r_alias in aliases(right, map) {
+                    let mut key = [l_alias, r_alias];
+                    key.sort();
+                    extends
+                        .entry(key)
+                        .and_modify(|x| x.push(symbol))
+                        .or_insert(vec![symbol]);
+                }
+            }
         }
     }
     //println!("{extends:?}");
     // Assume aliases only come in pairs.
-    assert_eq!(2, extends.iter().map(|x| x.1.len()).max().unwrap());
+    //assert_eq!(2, extends.iter().map(|x| x.1.len()).max().unwrap());
     for (_, pair) in extends {
-        if pair.len() == 2 {
-            map.push((pair[0], Operation::Alias(pair[1])));
-            map.push((pair[1], Operation::Alias(pair[0])));
+        //if pair.len() == 2 {
+        //    map.insert((pair[0], Operation::Alias(pair[1])));
+        //    map.insert((pair[1], Operation::Alias(pair[0])));
+        //}
+
+        for l in 0..pair.len() - 1 {
+            for r in l..pair.len() {
+                map.insert((pair[l], Operation::Alias(pair[r])));
+                map.insert((pair[r], Operation::Alias(pair[l])));
+            }
         }
     }
     println!("map after extends len: {}", map.len());
@@ -246,7 +306,7 @@ fn generate_map1(input: &'static str) -> LocationMap1 {
 }
 
 fn generate_map2(input: Symbol) -> LocationMap2 {
-    input.lines().fold(Vec::new(), |mut locations, line| {
+    input.lines().fold(HashSet::new(), |mut locations, line| {
         let (loc, op) = line.split_once(" is ").unwrap();
         let mut operations = if let Some((tr, from)) = op.split_once(" from ") {
             let (tr_x, tr_y) = tr.split_once(',').unwrap();
@@ -282,7 +342,9 @@ fn generate_map2(input: Symbol) -> LocationMap2 {
         } else {
             unreachable!(">>{loc}<< >>{op}<<")
         };
-        locations.append(&mut operations);
+        for op in operations {
+            locations.insert(op);
+        }
         locations
     })
 }
@@ -324,7 +386,7 @@ fn locate1(location: Symbol, map: &LocationMap1) -> Coordinate {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Eq, Hash, PartialEq)]
 enum Operation {
     Translate(Coordinate, Symbol),
     Between(Symbol, Symbol),
