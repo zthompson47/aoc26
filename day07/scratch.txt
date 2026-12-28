@@ -1,0 +1,101 @@
+FFB is between CMQ and CK
+FFB is between QJJR and RJGRWR
+JSN is -139,-43 from CMQ
+CK is +139,+43 from VDWV
+NVMK is between JSN and VDWV
+TTCV is between QJJR and RJGRWR
+
+CK:
+FFB is between CMQ and CK
+FFB is between QJJR and RJGRWR
+TTCV is between QJJR and RJGRWR
+TBSJM is -273,+189 from TTCV
+CK is +139,+43 from VDWV
+NVMK is between JSN and VDWV
+JSN is -139,-43 from CMQ
+WQFB is between DFJ and NVMK
+WQFB is between DFJ and PD
+
+TPJP:
+QHDKHV is between VTNMPN and TPJP
+HSPD is between SSB and VRJTW
+TPJP is -244,+275 from VRJTW
+SSB is +244,-275 from VTNMPN
+
+QHDKHV is between KP and VRJ
+KP is -48,-227 from PSHPSC
+WNT is between RDSGSN and VRJ
+CHQ is +142,+166 from HSPD
+CHQ is +142,+166 from VCM
+
+HNPFR:
+RRVPTF is between HNPFR and DCPDD
+
+HNPFR is -440,-145 from WVCTW
+FDRJ is +440,+145 from HCNS
+
+VTMKSF is between HCNS and HNPFR
+HJTMT is between FDRJ and WVCTW
+
+VTMKSF is between GQ and KWGGSD
+CFQ is -5,+176 from RRVPTF
+FPQ is -5,+176 from RRVPTF
+
+TKP:
+MSN is between TKP and WRP
+MSN is between WRP and SWCVBC
+TDMQP is between SWCVBC and VFSQMR
+TDMQP is between VFSQMR and BKHGSV
+
+RRSBTN is between KPMMM and TKP
+KPMMM is between MPQCS and VHPJ
+RRSBTN is between MNNT and HHPR
+TDMQP is between SWCVBC and VFSQMR
+TDMQP is between VFSQMR and BKHGSV
+CSQ is between VHPJ and MPQCS
+PCC is +37,+111 from BKHGSV
+NCV is -151,+262 from MNNT
+HHPR is +151,-262 from BRRR
+CSQ is at 11881,12038
+QHJVT is between RR and PCC
+CCNJ is between NCV and BRRR
+WBVD is -197,-1 from QHJVT
+RR is between TK and RHCQHP
+PMVTRP is between CCNJ and KHFHDT
+WBVD is -197,-1 from KSG
+VNWFGD is +124,-7 from TK
+RHCQHP is at 11526,12007
+PMVTRP is between NBR and CBCG
+
+P:
+BHQB is between P and R
+GNBBQ is between P and QVNSDD
+BHQB is between CTG and R
+CTG is +94,+163 from WDMHW
+WDMHW is -312,+65 from KRWMH
+GNBBQ is +386,+287 from ND
+NGSRPC is +94,+163 from WDMHW
+QVNSDD is between PPB and GRTT
+ND is +71,+97 from GFFV
+
+WDMHW:
+WDMHW is -312,+65 from KRWMH
+NGSRPC is +94,+163 from WDMHW
+CTG is +94,+163 from WDMHW
+
+
+
+
+PW:
+PW is between BDVFB and WJJMK
+PW is +33,+247 from FD
+BDVFB is +205,+298 from HDGDF
+JVQ is +205,+298 from HDGDF
+QMS is between HPV and WJJMK
+WJJMK is -141,-11 from JC
+FD is between DDKMKK and FWJ
+HPV is +32,+427 from CG
+SCQQV is between HPV and MKTKH
+HCQV is -141,-11 from JC
+SPHDSK is between FWJ and DDKMKK
+DDKMKK is between KCRWRG and FPBN
